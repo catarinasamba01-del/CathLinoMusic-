@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>CathLino Music | Player Leve</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
+            color: #f0f3fa;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* container principal estilo card */
+        .music-app {
+            max-width: 550px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(18, 25, 45, 0.7);
+            backdrop-filter: blur(18px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(120, 130, 220, 0.15);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* cabeçalho */
+        .app-header {
+            padding: 1.6rem 1.8rem 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .app-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #E9C9FF, #A78BFA);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .app-header h1 i {
+            background: none;
+            color: #b98eff;
+            font-size: 1.7rem;
+            background-clip: unset;
+            -webkit-background-clip: unset;
+        }
+        .sub {
+            font-size: 0.75rem;
+            opacity: 0.65;
+            letter-spacing: 0.3px;
+            margin-top: 4px;
+        }
+
+        /* área do player atual */
+        .now-playing {
+            padding: 1.6rem 1.8rem 1rem;
+            text-align: center;
+        }
+        .cover-art {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(145deg, #222b3f, #0f1422);
+            border-radius: 2rem;
+            margin: 0 auto 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: 0.2s;
+        }
+        .cover-art i {
+            font-size: 5rem;
+            color: #9c7ee5;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        .track-info h2 {
+            font-size: 1.45rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .track-info p {
+            font-size: 0.85rem;
+            opacity: 0.75;
+            letter-spacing: 0.3px;
+        }
+
+        /* controles principais + repeat */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0 0.8rem;
+        }
+        .ctrl-btn {
+            background: rgba(255,255,240,0.06);
+            border: none;
+            width: 54px;
+            height: 54px;
+            border-radius: 40px;
+            font-size: 1.7rem;
+            color: #f2eaff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .ctrl-btn:active {
+            transform: scale(0.94);
+            background: rgba(150, 120, 220, 0.4);
+        }
+        .play-pause {
+            background: #7c5cdf;
+            color: white;
+            width: 68px;
+            height: 68px;
+            font-size: 2rem;
+            box-shadow: 0 8px 18px rgba(100, 70, 200, 0.4);
+        }
+        .play-pause:active {
+            background: #634bc2;
+        }
+        .repeat-btn {
+            font-size: 1.3rem;
+            width: 46px;
+            height: 46px;
+        }
+        .repeat-active {
+            color: #b38eff;
+            background: rgba(180, 130, 255, 0.2);
+            border: 1px solid #b07ffe60;
+        }
+
+        /* barra de progresso */
+        .progress-area {
+            padding: 0 1.5rem 1rem;
+        }
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 500;
+            opacity: 0.7;
+            margin-bottom: 6px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(210, 200, 240, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 5px;
+            background: linear-gradient(90deg, #b38eff, #dbbcff);
+            border-radius: 10px;
+            position: relative;
+        }
+        .volume-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-top: 0.9rem;
+            padding: 0 1rem;
+        }
+        .volume-row i {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        input[type="range"] {
+            flex: 1;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #2e3a52;
+            border-radius: 5px;
+        }
+        input[type="range"]:focus {
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #c7b0ff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 2px white;
+        }
+
+        /* playlist */
+        .playlist-section {
+            margin-top: 0.8rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 1rem 1.2rem 1.5rem;
+        }
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .playlist-header h3 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+        }
+        .add-btn {
+            background: #2c2b42;
+            border: none;
+            color: #dbc6ff;
+            padding: 0.45rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .add-btn:active {
+            background: #423e6b;
+        }
+        .music-list {
+            list-style: none;
+            max-height: 260px;
+            overflow-y: auto;
+            border-radius: 1.2rem;
+            padding-right: 4px;
+        }
+        .music-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(20, 28, 44, 0.6);
+            margin-bottom: 8px;
+            padding: 10px 14px;
+            border-radius: 2rem;
+            transition: 0.1s;
+            cursor: pointer;
+            backdrop-filter: blur(2px);
+        }
+        .music-list li.active-track {
+            background: #4a3c79b3;
+            border-left: 4px solid #b892ff;
+        }
+        .track-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 70%;
+        }
+        .remove-track {
+            background: none;
+            border: none;
+            color: #ffaea0;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 6px;
+            opacity: 0.7;
+        }
+        .empty-playlist {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+        .music-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .music-list::-webkit-scrollbar-track {
+            background: #191e2e;
+            border-radius: 5px;
+        }
+        .music-list::-webkit-scrollbar-thumb {
+            background: #7a66b5;
+            border-radius: 5px;
+        }
+
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            padding: 1rem;
+            opacity: 0.45;
+        }
+
+        @media (max-width: 480px) {
+            .music-app {
+                border-radius: 1.8rem;
+            }
+            .cover-art {
+                width: 140px;
+                height: 140px;
+            }
+            .ctrl-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 1.4rem;
+            }
+            .play-pause {
+                width: 60px;
+                height: 60px;
+            }
+            .track-name {
+                max-width: 65%;
+            }
+        }
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="music-app">
+    <div class="app-header">
+        <h1><i class="fas fa-headphones"></i> CathLino Music</h1>
+        <div class="sub">Leve · offline · sua playlist</div>
+    </div>
+
+    <!-- área do tocador atual -->
+    <div class="now-playing">
+        <div class="cover-art">
+            <i class="fas fa-music"></i>
+        </div>
+        <div class="track-info">
+            <h2 id="currentTrackName">Nenhuma música</h2>
+            <p id="currentArtist">adicione faixas para tocar</p>
+        </div>
+    </div>
+
+    <!-- controles -->
+    <div class="controls">
+        <button class="ctrl-btn" id="prevBtn" aria-label="Anterior"><i class="fas fa-backward-step"></i></button>
+        <button class="ctrl-btn play-pause" id="playPauseBtn" aria-label="Play/Pause"><i class="fas fa-play"></i></button>
+        <button class="ctrl-btn" id="nextBtn" aria-label="Próximo"><i class="fas fa-forward-step"></i></button>
+        <button class="ctrl-btn repeat-btn" id="repeatBtn" aria-label="Repetir"><i class="fas fa-repeat"></i></button>
+    </div>
+
+    <!-- barra de progresso + tempo -->
+    <div class="progress-area">
+        <div class="time-info">
+            <span id="currentTime">0:00</span>
+            <span id="durationTime">0:00</span>
+        </div>
+        <div class="progress-bar" id="progressBarContainer">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="volume-row">
+            <i class="fas fa-volume-down"></i>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.75">
+            <i class="fas fa-volume-up"></i>
+        </div>
+    </div>
+
+    <!-- playlist -->
+    <div class="playlist-section">
+        <div class="playlist-header">
+            <h3><i class="fas fa-list-ul"></i> Minha playlist</h3>
+            <button class="add-btn" id="addMusicBtn"><i class="fas fa-plus-circle"></i> Adicionar</button>
+            <input type="file" id="fileInput" accept="audio/*" multiple style="display: none;">
+        </div>
+        <ul class="music-list" id="playlistContainer">
+            <li class="empty-playlist" style="justify-content: center; pointer-events: none;">
+                <span>📂 Nenhuma música — clique em "Adicionar"</span>
+            </li>
+        </ul>
+    </div>
+    <footer>CathLino Music • player local • toque suas músicas</footer>
+</div>
+
+<script>
+    // ---------- DOM ELEMENTOS ----------
+    const audio = new Audio();
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const repeatBtn = document.getElementById('repeatBtn');
+    const progressContainer = document.getElementById('progressBarContainer');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeSpan = document.getElementById('currentTime');
+    const durationSpan = document.getElementById('durationTime');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const currentTrackNameSpan = document.getElementById('currentTrackName');
+    const currentArtistSpan = document.getElementById('currentArtist');
+    const playlistUl = document.getElementById('playlistContainer');
+    const addMusicBtn = document.getElementById('addMusicBtn');
+    const fileInput = document.getElementById('fileInput');
+
+    // ---------- ESTRUTURA DE DADOS ----------
+    let playlist = [];          // cada item: { name, url, fileReference? (só pra debug), id }
+    let currentIndex = -1;      // índice da música atual
+    let isPlaying = false;
+    let repeatMode = "none";     // "none" ou "one"
+    
+    // funções auxiliares
+    function formatTime(seconds) {
+        if (isNaN(seconds)) return "0:00";
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    // atualizar UI da playlist (renderizar lista)
+    function renderPlaylist() {
+        if (!playlistUl) return;
+        if (playlist.length === 0) {
+            playlistUl.innerHTML = `<li class="empty-playlist" style="justify-content: center; pointer-events: none;">
+                                        <span>🎵 Playlist vazia — adicione músicas</span>
+                                     </li>`;
+            return;
+        }
+        const fragment = document.createDocumentFragment();
+        playlist.forEach((track, idx) => {
+            const li = document.createElement('li');
+            li.className = (idx === currentIndex) ? 'active-track' : '';
+            li.setAttribute('data-index', idx);
+            
+            const trackSpan = document.createElement('span');
+            trackSpan.className = 'track-name';
+            trackSpan.textContent = track.name || `Faixa ${idx+1}`;
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-track';
+            removeBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            removeBtn.setAttribute('aria-label', 'Remover');
+            
+            li.appendChild(trackSpan);
+            li.appendChild(removeBtn);
+            
+            // clique na linha da música (para tocar)
+            li.addEventListener('click', (e) => {
+                if (e.target === removeBtn || removeBtn.contains(e.target)) {
+                    e.stopPropagation();
+                    removeTrack(idx);
+                    return;
+                }
+                // selecionar e tocar música
+                if (currentIndex === idx && !audio.paused) {
+                    // se já está tocando a mesma, apenas continua, mas pra UX melhor: não faz nada
+                    return;
+                }
+                playTrackAtIndex(idx, true);
+            });
+            
+            fragment.appendChild(li);
+        });
+        playlistUl.innerHTML = '';
+        playlistUl.appendChild(fragment);
+    }
+
+    // Revogar URL de uma música específica
+    function revokeTrackUrl(track) {
+        if (track && track.url && track.url.startsWith('blob:')) {
+            URL.revokeObjectURL(track.url);
+        }
+    }
+
+    // Remover música da playlist
+    function removeTrack(indexToRemove) {
+        if (indexToRemove < 0 || indexToRemove >= playlist.length) return;
+        const removedTrack = playlist[indexToRemove];
+        const wasPlayingCurrent = (indexToRemove === currentIndex && isPlaying);
+        const wasCurrentTrack = (indexToRemove === currentIndex);
+        
+        // revogar URL do objeto blob
+        revokeTrackUrl(removedTrack);
+        
+        // remover do array
+        playlist.splice(indexToRemove, 1);
+        
+        // ajustar currentIndex se necessário
+        if (playlist.length === 0) {
+            // sem músicas: resetar player
+            if (wasPlayingCurrent) {
+                audio.pause();
+                isPlaying = false;
+                updatePlayPauseIcon();
+            }
+            currentIndex = -1;
+            audio.src = '';
+            currentTrackNameSpan.textContent = 'Nenhuma música';
+            currentArtistSpan.textContent = 'adicione faixas para tocar';
+            updatePlayPauseIcon();
+        } 
+        else if (wasCurrentTrack) {
+            // a música que estava tocando foi removida
+            let newIndex = indexToRemove;
+            if (newIndex >= playlist.length) newIndex = playlist.length - 1;
+            if (newIndex >= 0) {
+                currentIndex = newIndex;
+                loadTrack(currentIndex, false); // carrega mas não reproduz automaticamente
+                if (wasPlayingCurrent) {
+                    // se estava tocando, tentar tocar a nova
+                    playCurrentAudio();
+                } else {
+                    // atualiza UI
+                    updateNowPlayingInfo();
+                }
+            } else {
+                currentIndex = -1;
+                audio.src = '';
+                currentTrackNameSpan.textContent = 'Nenhuma música';
+                currentArtistSpan.textContent = 'playlist vazia';
+                isPlaying = false;
+                updatePlayPauseIcon();
+            }
+        } 
+        else if (indexToRemove < currentIndex) {
+            // se a música removida estava antes da atual, decrementar currentIndex
+            currentIndex--;
+        }
+        
+        renderPlaylist();
+        if (playlist.length > 0 && currentIndex !== -1) {
+            updateNowPlayingInfo();
+        }
+        if (playlist.length === 0) {
+            progressFill.style.width = '0%';
+            currentTimeSpan.textContent = '0:00';
+            durationSpan.textContent = '0:00';
+        }
+    }
+
+    // Carregar uma música (src) sem iniciar automaticamente
+    function loadTrack(index, autoResetTime = true) {
+        if (index < 0 || index >= playlist.length) return false;
+        const track = playlist[index];
+        if (!track || !track.url) return false;
+        
+        // Trocar src
+        if (audio.src !== track.url) {
+            audio.src = track.url;
+            audio.load();
+            if (autoResetTime) {
+                audio.currentTime = 0;
+            }
+        }
+        currentIndex = index;
+        updateNowPlayingInfo();
+        renderPlaylist(); // atualizar destaque
+        return true;
+    }
+    
+    // Atualizar informações do cabeçalho
+    function updateNowPlayingInfo() {
+        if (currentIndex >= 0 && playlist[currentIndex]) {
+            let trackName = playlist[currentIndex].name;
+            currentTrackNameSpan.textContent = trackName.length > 35 ? trackName.substring(0,32)+'...' : trackName;
+            currentArtistSpan.textContent = 'CathLino Player';
+        } else {
+            currentTrackNameSpan.textContent = 'Nenhuma música';
+            currentArtistSpan.textContent = 'adicione faixas';
+        }
+    }
+    
+    // Reproduzir a música atual (com base no audio.src já carregado)
+    function playCurrentAudio() {
+        if (currentIndex === -1 || !playlist.length) return;
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+            playPromise.then(() => {
+                isPlaying = true;
+                updatePlayPauseIcon();
+            }).catch(err => {
+                console.warn("Autoplay bloqueado ou erro:", err);
+                isPlaying = false;
+                updatePlayPauseIcon();
+            });
+        }
+    }
+    
+    // Tocar música em determinado índice (e reproduzir)
+    function playTrackAtIndex(index, autoPlay = true) {
+        if (index < 0 || index >= playlist.length) return false;
+        if (currentIndex !== index) {
+            loadTrack(index, true);
+        }
+        if (autoPlay) {
+            playCurrentAudio();
+        } else {
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                updatePlayPauseIcon();
+            }
+        }
+        return true;
+    }
+    
+    // Avançar para próxima faixa
+    function nextTrack() {
+        if (playlist.length === 0) return;
+        let nextIdx = currentIndex + 1;
+        if (nextIdx >= playlist.length) {
+            nextIdx = 0; // loop normal
+        }
+        playTrackAtIndex(nextIdx, true);
+    }
+    
+    // Voltar faixa (se tiver tempo > 3s reinicia a mesma)
+    function prevTrack() {
+        if (playlist.length === 0) return;
+        if (audio.currentTime > 3) {
+            audio.currentTime = 0;
+            if (!isPlaying) playCurrentAudio();
+            return;
+        }
+        let prevIdx = currentIndex - 1;
+        if (prevIdx < 0) prevIdx = playlist.length - 1;
+        playTrackAtIndex(prevIdx, true);
+    }
+    
+    // Alternar play/pause
+    function togglePlayPause() {
+        if (playlist.length === 0 || currentIndex === -1) {
+            // se não há música, não executa
+            return;
+        }
+        if (isPlaying) {
+            audio.pause();
+            isPlaying = false;
+            updatePlayPauseIcon();
+        } else {
+            playCurrentAudio();
+        }
+    }
+    
+    function updatePlayPauseIcon() {
+        const icon = playPauseBtn.querySelector('i');
+        if (isPlaying) {
+            icon.classList.remove('fa-play');
+            icon.classList.add('fa-pause');
+        } else {
+            icon.classList.remove('fa-pause');
+            icon.classList.add('fa-play');
+        }
+    }
+    
+    // atualizar barra de progresso e tempos
+    function updateProgress() {
+        if (!isNaN(audio.duration) && audio.duration !== Infinity) {
+            const percent = (audio.currentTime / audio.duration) * 100;
+            progressFill.style.width = `${percent}%`;
+            currentTimeSpan.textContent = formatTime(audio.currentTime);
+            durationSpan.textContent = formatTime(audio.duration);
+        } else {
+            durationSpan.textContent = formatTime(0);
+        }
+    }
+    
+    // seek no progresso
+    function setProgress(e) {
+        const rect = progressContainer.getBoundingClientRect();
+        const clickX = (e.clientX - rect.left) / rect.width;
+        const duration = audio.duration;
+        if (duration && isFinite(duration)) {
+            audio.currentTime = clickX * duration;
+        }
+    }
+    
+    // quando música termina
+    function onSongEnd() {
+        if (repeatMode === "one") {
+            // repetir a mesma música
+            if (currentIndex !== -1 && playlist[currentIndex]) {
+                audio.currentTime = 0;
+                playCurrentAudio();
+            }
+        } else {
+            nextTrack();
+        }
+    }
+    
+    // Alternar modo repeat
+    function toggleRepeat() {
+        if (repeatMode === "none") {
+            repeatMode = "one";
+            repeatBtn.classList.add('repeat-active');
+        } else {
+            repeatMode = "none";
+            repeatBtn.classList.remove('repeat-active');
+        }
+    }
+    
+    // Adicionar músicas através do input file
+    function handleFiles(files) {
+        if (!files.length) return;
+        const newTracks = [];
+        for (let file of files) {
+            if (file.type.startsWith('audio/')) {
+                const blobUrl = URL.createObjectURL(file);
+                let displayName = file.name.replace(/\.[^/.]+$/, ""); // remove extensão
+                if (displayName.length > 45) displayName = displayName.substr(0,42)+'...';
+                newTracks.push({
+                    name: displayName,
+                    url: blobUrl,
+                    rawFile: file
+                });
+            }
+        }
+        if (newTracks.length === 0) return;
+        
+        const wasEmpty = (playlist.length === 0);
+        playlist.push(...newTracks);
+        
+        if (wasEmpty && playlist.length > 0) {
+            // primeira música adicionada: definir como atual, mas não tocar automaticamente
+            currentIndex = 0;
+            loadTrack(currentIndex, true);
+            // pausar se estiver tentando tocar, só carrega
+            audio.pause();
+            isPlaying = false;
+            updatePlayPauseIcon();
+            updateNowPlayingInfo();
+        } else if (!wasEmpty && currentIndex === -1 && playlist.length > 0) {
+            currentIndex = 0;
+            loadTrack(0, true);
+            audio.pause();
+            isPlaying = false;
+            updatePlayPauseIcon();
+        } else {
+            // apenas atualiza lista, mas mantém música atual
+            // se a música atual ainda existe, manter, senão ajustar
+            if (currentIndex === -1 && playlist.length) {
+                currentIndex = 0;
+                loadTrack(0, true);
+            }
+        }
+        renderPlaylist();
+        if (playlist.length === 1 && wasEmpty) {
+            // acabou de adicionar a primeira, mostrar info
+            updateNowPlayingInfo();
+        }
+        // garantia de destaque
+        renderPlaylist();
+    }
+    
+    // Eventos de áudio
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('loadedmetadata', () => {
+        durationSpan.textContent = formatTime(audio.duration);
+        if (currentIndex !== -1) updateNowPlayingInfo();
+    });
+    audio.addEventListener('ended', onSongEnd);
+    audio.addEventListener('play', () => {
+        isPlaying = true;
+        updatePlayPauseIcon();
+    });
+    audio.addEventListener('pause', () => {
+        isPlaying = false;
+        updatePlayPauseIcon();
+    });
+    audio.addEventListener('error', (e) => {
+        console.warn("Erro no áudio, próximo...");
+        if (playlist.length > 1 && currentIndex !== -1) {
+            nextTrack();
+        }
+    });
+    
+    // volume
+    volumeSlider.addEventListener('input', (e) => {
+        audio.volume = parseFloat(e.target.value);
+    });
+    audio.volume = 0.75;
+    
+    // eventos dos botões
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    prevBtn.addEventListener('click', prevTrack);
+    nextBtn.addEventListener('click', nextTrack);
+    repeatBtn.addEventListener('click', toggleRepeat);
+    progressContainer.addEventListener('click', setProgress);
+    addMusicBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            handleFiles(Array.from(e.target.files));
+            fileInput.value = '';
+        }
+    });
+    
+    // inicialização limpa
+    function init() {
+        renderPlaylist();
+        audio.volume = 0.75;
+        volumeSlider.value = "0.75";
+        repeatMode = "none";
+        repeatBtn.classList.remove('repeat-active');
+    }
+    
+    init();
+</script>
+</body>
+</html>
